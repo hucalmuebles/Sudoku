@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#2443d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Sudoku</title>
+<meta name="claude:search" content="Juego de Sudoku sin publicidad con cuatro niveles: fácil, medio, difícil y experto. El jugador completa una grilla de 9x9 tocando casillas y números, con notas, deshacer, pistas, cronómetro y contador de errores. Tablero blanco sobre una franja azul cobalto con acento amarillo. También conocido como puzzle de números o rompecabezas lógico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1122);
+--band:light-dark(#2443d6,#1a2a8a);
+--ink:light-dark(#111426,#eef0ff);
+--soft:light-dark(#5b6078,#a3a9c7);
+--line:light-dark(#c9cde0,#333a5c);
+--thick:light-dark(#111426,#c9cde0);
+--cell:light-dark(#ffffff,#161a33);
+--hl:light-dark(#e8ecff,#212859);
+--same:light-dark(#c3cdff,#33408f);
+--sel:light-dark(#ffd23f,#ffd23f);
+--given:light-dark(#111426,#eef0ff);
+--user:light-dark(#2443d6,#8fa2ff);
+--bad:light-dark(#d62839,#ff6b78);
+--badbg:light-dark(#ffe1e4,#4a1a24);
+--key:light-dark(#f0f2fb,#1d2240);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--band);color:#fff;padding:14px 16px 64px;padding-top:max(14px,env(safe-area-inset-top))}
+.top{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:800 34px/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.5px}
+.newbtn{background:#ffd23f;color:#111426;border:0;border-radius:12px;font:700 15px Archivo,sans-serif;padding:0 16px;height:44px;cursor:pointer}
+.levels{max-width:520px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.levels button{height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.levels button[aria-pressed=true]{background:#fff;color:#2443d6;border-color:#fff}
+main{max-width:520px;margin:-50px auto 0;padding:0 12px 24px}
+.stats{display:flex;justify-content:space-between;font-size:14px;color:#fff;margin:0 4px 8px;font-weight:500}
+.stats b{font-family:Archivo,sans-serif;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--thick);border:2.5px solid var(--thick);border-radius:10px;overflow:hidden;gap:1px;box-shadow:0 10px 30px rgba(17,20,38,.18);user-select:none}
+.c{background:var(--cell);display:flex;align-items:center;justify-content:center;font:700 clamp(20px,6.4vw,30px)/1 Archivo,sans-serif;color:var(--user);cursor:pointer;position:relative;border:0;padding:0}
+.c.g{color:var(--given)}
+.c{box-shadow:inset calc(-1*var(--r,0px)) calc(-1*var(--b,0px)) 0 0 var(--thick)}
+.c:nth-child(9n+3),.c:nth-child(9n+6){--r:2px}
+.c.rb{--b:2px}
+.c.h{background:var(--hl)}
+.c.s{background:var(--same)}
+.c.sel{background:var(--sel);color:#111426}
+.c.x{color:var(--bad);background:var(--badbg)}
+.c.sel.x{background:var(--sel)}
+.n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(8px,2.4vw,12px)/1 Inter,sans-serif;color:var(--soft)}
+.n span{display:flex;align-items:center;justify-content:center}
+.c.win{animation:pop .5s ease both}
+@keyframes pop{50%{transform:scale(.85);background:var(--sel)}}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 10px}
+.tools button{background:none;border:0;color:var(--soft);font:500 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;min-height:56px;border-radius:12px}
+.tools button svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools button[aria-pressed=true]{background:var(--hl);color:var(--user)}
+.tools button[aria-pressed=true] svg{stroke:var(--user)}
+.tools small{font-size:13px}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pad button{height:60px;border:0;border-radius:12px;background:var(--key);color:var(--user);font:700 28px/1 Archivo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad button small{font:500 11px Inter,sans-serif;color:var(--soft)}
+.pad button.done{opacity:.25}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.foot{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
+dialog{border:0;border-radius:18px;padding:24px;max-width:340px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);text-align:center}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+dialog h2{font:800 32px/1.05 Archivo,sans-serif;margin:0 0 8px}
+dialog p{margin:0 0 18px;color:var(--soft)}
+dialog .row{display:flex;gap:8px}
+dialog button{flex:1;height:48px;border-radius:12px;border:0;font:700 15px Archivo,sans-serif;cursor:pointer;background:var(--key);color:var(--ink)}
+dialog button.pri{background:#2443d6;color:#fff}
+.busy{opacity:.4;pointer-events:none;transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){.c.win{animation:none}}
+@media(min-width:560px){.pad button{height:64px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Sudoku</h1>
+    <button class="newbtn" id="newBtn">Nuevo juego</button>
+  </div>
+  <div class="levels" id="levels" role="group" aria-label="Nivel">
+    <button data-l="0">Fácil</button><button data-l="1">Medio</button><button data-l="2">Difícil</button><button data-l="3">Experto</button>
+  </div>
+</header>
+<main>
+  <div class="stats"><span>Errores <b id="err">0/3</b></span><span id="lvlName">Fácil</span><span>Tiempo <b id="time">00:00</b></span></div>
+  <div class="board" id="board" aria-label="Tablero de sudoku"></div>
+  <div class="tools">
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><small>Deshacer</small></button>
+    <button id="erase"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><small>Borrar</small></button>
+    <button id="notes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><small>Notas</small></button>
+    <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg><small id="hintL">Pista (3)</small></button>
+  </div>
+  <div class="pad" id="pad"></div>
+  <p class="foot">Sin publicidad. Tu partida se guarda sola en este dispositivo.</p>
+</main>
+
+<dialog id="dlg"><h2 id="dT"></h2><p id="dP"></p><div class="row" id="dR"></div></dialog>
+
+<script>
+{
+const LV=[{n:'Fácil',clues:40},{n:'Medio',clues:33},{n:'Difícil',clues:28},{n:'Experto',clues:24}];
+const MAXERR=3,MAXHINT=3,KEY='hucal-sudoku-v1';
+const $=id=>document.getElementById(id);
+const boardEl=$('board'),padEl=$('pad');
+let S=null,sel=-1,notesMode=false,tick=null;
+
+/* ---------- generador ---------- */
+const ROW=i=>Math.floor(i/9),COL=i=>i%9,BOX=i=>Math.floor(ROW(i)/3)*3+Math.floor(COL(i)/3);
+const PEERS=[...Array(81)].map((_,i)=>{const s=new Set();for(let j=0;j<81;j++)if(j!==i&&(ROW(j)===ROW(i)||COL(j)===COL(i)||BOX(j)===BOX(i)))s.add(j);return[...s]});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const bits=m=>{const r=[];for(let d=1;d<=9;d++)if(m&(1<<d))r.push(d);return r};
+
+function solveCount(g,limit){
+  const r=new Array(9).fill(0),c=new Array(9).fill(0),b=new Array(9).fill(0);
+  for(let i=0;i<81;i++)if(g[i]){const m=1<<g[i];r[ROW(i)]|=m;c[COL(i)]|=m;b[BOX(i)]|=m}
+  let count=0;const a=g.slice();
+  (function rec(){
+    if(count>=limit)return;
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!a[i]){
+      const m=~(r[ROW(i)]|c[COL(i)]|b[BOX(i)])&0x3FE;let k=0,x=m;while(x){x&=x-1;k++}
+      if(k<bc){bc=k;best=i;bm=m;if(k<=1)break}
+    }
+    if(best<0){count++;return}
+    if(!bc)return;
+    for(let d=1;d<=9;d++)if(bm&(1<<d)){
+      const m=1<<d,R=ROW(best),C=COL(best),B=BOX(best);
+      a[best]=d;r[R]|=m;c[C]|=m;b[B]|=m;rec();r[R]^=m;c[C]^=m;b[B]^=m;a[best]=0;
+      if(count>=limit)return;
+    }
+  })();
+  return count;
+}
+function fullGrid(){
+  const g=new Array(81).fill(0);
+  (function rec(i){
+    if(i===81)return true;
+    const used=new Set(PEERS[i].map(p=>g[p]));
+    for(const d of shuffle([1,2,3,4,5,6,7,8,9]))if(!used.has(d)){g[i]=d;if(rec(i+1))return true}
+    g[i]=0;return false;
+  })(0);
+  return g;
+}
+function makePuzzle(level){
+  const target=LV[level].clues;let best=null;
+  for(let tries=0;tries<6;tries++){
+    const sol=fullGrid(),p=sol.slice();let clues=81;
+    for(const i of shuffle([...Array(81).keys()])){
+      if(clues<=target)break;
+      const v=p[i];p[i]=0;
+      if(solveCount(p,2)!==1)p[i]=v;else clues--;
+    }
+    if(!best||clues<best.clues)best={p,sol,clues};
+    if(clues<=target+1)break;
+  }
+  return best;
+}
+
+/* ---------- estado ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function newGame(level){
+  boardEl.classList.add('busy');
+  setTimeout(()=>{
+    const {p,sol}=makePuzzle(level);
+    S={level,given:p.map(v=>!!v),val:p.slice(),sol,notes:new Array(81).fill(0),err:0,hints:MAXHINT,time:0,hist:[],over:false};
+    sel=-1;boardEl.classList.remove('busy');save();render();startClock();
+  },30);
+}
+
+/* ---------- render ---------- */
+function buildBoard(){
+  boardEl.innerHTML=[...Array(81)].map((_,i)=>`<button class="c${ROW(i)===2||ROW(i)===5?' rb':''}" data-i="${i}" aria-label="Fila ${ROW(i)+1}, columna ${COL(i)+1}"></button>`).join('');
+  padEl.innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" aria-label="Número ${d}">${d}<small></small></button>`).join('');
+}
+function render(){
+  if(!S)return;
+  const sv=sel>=0?S.val[sel]:0;
+  const cells=boardEl.children;
+  for(let i=0;i<81;i++){
+    const el=cells[i],v=S.val[i];
+    let cls='c'+(ROW(i)===2||ROW(i)===5?' rb':'');
+    if(S.given[i])cls+=' g';
+    if(sel>=0&&i!==sel&&(ROW(i)===ROW(sel)||COL(i)===COL(sel)||BOX(i)===BOX(sel)))cls+=' h';
+    if(sv&&v===sv&&i!==sel)cls+=' s';
+    if(i===sel)cls+=' sel';
+    if(v&&v!==S.sol[i])cls+=' x';
+    el.className=cls;
+    if(v)el.textContent=v;
+    else if(S.notes[i])el.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<span>${S.notes[i]&(1<<d)?d:''}</span>`).join('')+'</div>';
+    else el.textContent='';
+  }
+  const cnt=new Array(10).fill(0);S.val.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
+  for(const b of padEl.children){const d=+b.dataset.d,left=9-cnt[d];b.classList.toggle('done',left===0);b.querySelector('small').textContent=left||''}
+  $('err').textContent=S.err+'/'+MAXERR;
+  $('lvlName').textContent=LV[S.level].n;
+  $('hintL').textContent='Pista ('+S.hints+')';
+  for(const b of $('levels').children)b.setAttribute('aria-pressed',+b.dataset.l===S.level);
+  $('notes').setAttribute('aria-pressed',notesMode);
+  showTime();
+}
+const fmt=t=>{const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+function showTime(){$('time').textContent=fmt(S.time)}
+function startClock(){clearInterval(tick);tick=setInterval(()=>{if(S&&!S.over&&!document.hidden){S.time++;showTime();if(S.time%5===0)save()}},1000)}
+
+/* ---------- acciones ---------- */
+function push(i){S.hist.push([i,S.val[i],S.notes[i]]);if(S.hist.length>300)S.hist.shift()}
+function input(d){
+  if(!S||S.over||sel<0||S.given[sel])return;
+  if(S.val[sel]&&S.val[sel]===S.sol[sel])return;
+  push(sel);
+  if(notesMode){
+    if(S.val[sel])return;
+    S.notes[sel]^=(1<<d);
+  }else{
+    if(S.val[sel]===d){S.val[sel]=0}
+    else{
+      S.val[sel]=d;S.notes[sel]=0;
+      if(d!==S.sol[sel]){S.err++;if(S.err>=MAXERR){S.over=true;save();render();return lose()}}
+      else for(const p of PEERS[sel])S.notes[p]&=~(1<<d);
+    }
+  }
+  save();render();checkWin();
+}
+function erase(){
+  if(!S||S.over||sel<0||S.given[sel])return;
+  if(S.val[sel]&&S.val[sel]===S.sol[sel])return;
+  if(!S.val[sel]&&!S.notes[sel])return;
+  push(sel);S.val[sel]=0;S.notes[sel]=0;save();render();
+}
+function undo(){
+  if(!S||S.over||!S.hist.length)return;
+  const[i,v,n]=S.hist.pop();S.val[i]=v;S.notes[i]=n;sel=i;save();render();
+}
+function hint(){
+  if(!S||S.over||S.hints<=0)return;
+  let i=sel;
+  if(i<0||S.given[i]||S.val[i]===S.sol[i]){
+    const empty=[...Array(81).keys()].filter(k=>S.val[k]!==S.sol[k]);
+    if(!empty.length)return;i=empty[Math.floor(Math.random()*empty.length)];
+  }
+  push(i);S.val[i]=S.sol[i];S.notes[i]=0;S.given[i]=true;S.hints--;sel=i;
+  for(const p of PEERS[i])S.notes[p]&=~(1<<S.sol[i]);
+  save();render();checkWin();
+}
+function checkWin(){
+  if(S.val.every((v,i)=>v===S.sol[i])){
+    S.over=true;
+    const k='hucal-sudoku-best-'+S.level;let best=null;
+    try{best=+localStorage.getItem(k)||null;if(!best||S.time<best){localStorage.setItem(k,S.time);best=S.time}}catch(e){}
+    save();
+    [...boardEl.children].forEach((c,i)=>{c.style.animationDelay=((ROW(i)+COL(i))*30)+'ms';c.classList.add('win')});
+    setTimeout(()=>{[...boardEl.children].forEach(c=>{c.classList.remove('win');c.style.animationDelay=''});
+      dialog('¡Resuelto!',`Nivel ${LV[S.level].n} en ${fmt(S.time)}.`+(best?` Tu mejor tiempo: ${fmt(best)}.`:''),[['Jugar otro',()=>newGame(S.level),1],['Subir nivel',()=>newGame(Math.min(3,S.level+1))]])},1100);
+  }
+}
+function lose(){dialog('Se terminó','Llegaste a 3 errores. ¿Probamos de nuevo?',[['Nuevo juego',()=>newGame(S.level),1],['Ver tablero',()=>{}]])}
+function dialog(t,p,btns){
+  const d=$('dlg');$('dT').textContent=t;$('dP').textContent=p;
+  $('dR').innerHTML='';
+  for(const[l,fn,pri]of btns){const b=document.createElement('button');b.textContent=l;if(pri)b.className='pri';b.onclick=()=>{d.close();fn()};$('dR').append(b)}
+  d.showModal();
+}
+
+/* ---------- eventos ---------- */
+buildBoard();
+boardEl.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;sel=+c.dataset.i;render()});
+padEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.d)});
+$('erase').onclick=erase;$('undo').onclick=undo;$('hint').onclick=hint;
+$('notes').onclick=()=>{notesMode=!notesMode;render()};
+$('levels').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const l=+b.dataset.l;
+  if(S&&!S.over&&S.val.some((v,i)=>v&&!S.given[i]))dialog('¿Cambiar de nivel?','Vas a perder la partida actual.',[['Sí, cambiar',()=>newGame(l),1],['Seguir jugando',()=>{}]]);
+  else newGame(l);
+});
+$('newBtn').onclick=()=>{
+  if(S&&!S.over&&S.val.some((v,i)=>v&&!S.given[i]))dialog('¿Nuevo juego?','Vas a perder la partida actual.',[['Sí, nuevo',()=>newGame(S.level),1],['Cancelar',()=>{}]]);
+  else newGame(S?S.level:0);
+};
+document.addEventListener('keydown',e=>{
+  if($('dlg').open)return;
+  if(e.key>='1'&&e.key<='9')return input(+e.key);
+  if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')return erase();
+  if(e.key==='n'||e.key==='N'){notesMode=!notesMode;return render()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z')return undo();
+  const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(mv){e.preventDefault();if(sel<0)sel=0;else{const n=sel+mv;if(n>=0&&n<81&&!(Math.abs(mv)===1&&ROW(n)!==ROW(sel)))sel=n}render()}
+});
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const saved=load();
+if(saved&&saved.sol&&saved.val){S=saved;render();startClock()}else newGame(0);
+}
+</script>
+</body>
+</html>
