@@ -12,9 +12,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Sudoku</title>
 <meta name="claude:search" content="Juego de Sudoku sin publicidad con cuatro niveles: fácil, medio, difícil y experto. El jugador completa una grilla de 9x9 tocando casillas y números, con notas, deshacer, pistas, cronómetro y contador de errores. Tablero blanco sobre una franja azul cobalto con acento amarillo. También conocido como puzzle de números o rompecabezas lógico.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Archivo;font-weight:500 800;font-display:swap;src:url(fonts/archivo.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1122);
 --band:light-dark(#2443d6,#1a2a8a);
@@ -118,6 +120,7 @@ const MAXERR=3,MAXHINT=3,KEY='hucal-sudoku-v1';
 const $=id=>document.getElementById(id);
 const boardEl=$('board'),padEl=$('pad');
 let S=null,sel=-1,notesMode=false,tick=null;
+const prevCls=new Array(81).fill(''),prevTxt=new Array(81).fill(null);
 
 /* ---------- generador ---------- */
 const ROW=i=>Math.floor(i/9),COL=i=>i%9,BOX=i=>Math.floor(ROW(i)/3)*3+Math.floor(COL(i)/3);
@@ -200,7 +203,10 @@ function render(){
     if(sv&&v===sv&&i!==sel)cls+=' s';
     if(i===sel)cls+=' sel';
     if(v&&v!==S.sol[i])cls+=' x';
-    el.className=cls;
+    if(prevCls[i]!==cls){el.className=cls;prevCls[i]=cls}
+    const key=v?'v'+v:S.notes[i]?'n'+S.notes[i]:'';
+    if(prevTxt[i]===key)continue;
+    prevTxt[i]=key;
     if(v)el.textContent=v;
     else if(S.notes[i])el.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<span>${S.notes[i]&(1<<d)?d:''}</span>`).join('')+'</div>';
     else el.textContent='';
@@ -216,7 +222,14 @@ function render(){
 }
 const fmt=t=>{const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return(h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 function showTime(){$('time').textContent=fmt(S.time)}
-function startClock(){clearInterval(tick);tick=setInterval(()=>{if(S&&!S.over&&!document.hidden){S.time++;showTime();if(S.time%5===0)save()}},1000)}
+function stopClock(){clearInterval(tick);tick=null}
+function startClock(){
+  stopClock();
+  if(!S||S.over||document.hidden)return;
+  tick=setInterval(()=>{if(S.over)return stopClock();S.time++;showTime()},1000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopClock();save()}else startClock()});
+addEventListener('pagehide',()=>{stopClock();save()});
 
 /* ---------- acciones ---------- */
 function push(i){S.hist.push([i,S.val[i],S.notes[i]]);if(S.hist.length>300)S.hist.shift()}
@@ -231,7 +244,7 @@ function input(d){
     if(S.val[sel]===d){S.val[sel]=0}
     else{
       S.val[sel]=d;S.notes[sel]=0;
-      if(d!==S.sol[sel]){S.err++;if(S.err>=MAXERR){S.over=true;save();render();return lose()}}
+      if(d!==S.sol[sel]){S.err++;if(S.err>=MAXERR){S.over=true;stopClock();save();render();return lose()}}
       else for(const p of PEERS[sel])S.notes[p]&=~(1<<d);
     }
   }
@@ -260,7 +273,7 @@ function hint(){
 }
 function checkWin(){
   if(S.val.every((v,i)=>v===S.sol[i])){
-    S.over=true;
+    S.over=true;stopClock();
     const k='hucal-sudoku-best-'+S.level;let best=null;
     try{best=+localStorage.getItem(k)||null;if(!best||S.time<best){localStorage.setItem(k,S.time);best=S.time}}catch(e){}
     save();
