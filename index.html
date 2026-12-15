@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Sudoku</title>
-<script>try{const t=localStorage.getItem('hucal-sudoku-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('hucal-sudoku-theme');if(t==='light'||t==='dark'||t==='warm')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="claude:search" content="Juego de Sudoku sin publicidad con cuatro niveles: fácil, medio, difícil y experto. El jugador completa una grilla de 9x9 tocando casillas y números, con notas, deshacer, pistas, cronómetro y contador de errores. Tablero blanco sobre una franja azul cobalto con acento amarillo. También conocido como puzzle de números o rompecabezas lógico.">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,8 +38,14 @@
 --accent:light-dark(#ffd23f,#d9a520);
 --pri:light-dark(#2443d6,#3550d8);
 --shadow:light-dark(rgba(17,20,38,.18),rgba(0,0,0,.6));
+--seltext:#111426;
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=warm]{color-scheme:dark;
+--bg:#080402;--band:#1c0f06;--onband:#e3b98a;--ink:#e3b98a;--soft:#a37b55;
+--line:#2c1a0d;--thick:#7a5532;--cell:#110904;--hl:#26150a;--same:#4d2a0e;
+--sel:#c26f1a;--seltext:#1a0c03;--given:#e3b98a;--user:#ff9a3d;--bad:#ff5a3c;--badbg:#3d1207;
+--key:#1a0e06;--accent:#c26f1a;--pri:#8f4613;--shadow:rgba(0,0,0,.6)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
@@ -50,7 +56,7 @@ h1{font:800 34px/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.5px}
 .acts{display:flex;gap:8px;align-items:center}
 .theme{width:44px;height:44px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--onband) 35%,transparent);background:transparent;color:var(--onband);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .theme svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.newbtn{background:var(--accent);color:#111426;border:0;border-radius:12px;font:700 15px Archivo,sans-serif;padding:0 16px;height:44px;cursor:pointer}
+.newbtn{background:var(--accent);color:var(--seltext);border:0;border-radius:12px;font:700 15px Archivo,sans-serif;padding:0 16px;height:44px;cursor:pointer}
 .levels{max-width:520px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .levels button{height:40px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--onband) 35%,transparent);background:transparent;color:var(--onband);font:600 14px Inter,sans-serif;cursor:pointer}
 .levels button[aria-pressed=true]{background:var(--onband);color:var(--band);border-color:var(--onband)}
@@ -65,7 +71,7 @@ main{max-width:520px;margin:-50px auto 0;padding:0 12px 24px}
 .c.rb{--b:2px}
 .c.h{background:var(--hl)}
 .c.s{background:var(--same)}
-.c.sel{background:var(--sel);color:#111426}
+.c.sel{background:var(--sel);color:var(--seltext)}
 .c.x{color:var(--bad);background:var(--badbg)}
 .c.sel.x{background:var(--sel)}
 .n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(8px,2.4vw,12px)/1 Inter,sans-serif;color:var(--soft)}
@@ -330,7 +336,8 @@ document.addEventListener('keydown',e=>{
 const THEMES=[
   ['auto','Tema: automático','<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>'],
   ['light','Tema: claro','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
-  ['dark','Tema: oscuro','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>']];
+  ['dark','Tema: oscuro','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>'],
+  ['warm','Tema: noche cálida','<path d="M12 22a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7.5 10.5 6 13 6 16a6 6 0 0 0 6 6Z"/>']];
 const themeMeta=document.querySelector('meta[name=theme-color]');
 function applyTheme(t){
   const root=document.documentElement;
