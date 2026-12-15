@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Sudoku</title>
+<script>try{const t=localStorage.getItem('hucal-sudoku-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="claude:search" content="Juego de Sudoku sin publicidad con cuatro niveles: fácil, medio, difícil y experto. El jugador completa una grilla de 9x9 tocando casillas y números, con notas, deshacer, pistas, cronómetro y contador de errores. Tablero blanco sobre una franja azul cobalto con acento amarillo. También conocido como puzzle de números o rompecabezas lógico.">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,38 +19,45 @@
 @font-face{font-family:Archivo;font-weight:500 800;font-display:swap;src:url(fonts/archivo.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1122);
---band:light-dark(#2443d6,#1a2a8a);
---ink:light-dark(#111426,#eef0ff);
---soft:light-dark(#5b6078,#a3a9c7);
---line:light-dark(#c9cde0,#333a5c);
---thick:light-dark(#111426,#c9cde0);
---cell:light-dark(#ffffff,#161a33);
---hl:light-dark(#e8ecff,#212859);
---same:light-dark(#c3cdff,#33408f);
---sel:light-dark(#ffd23f,#ffd23f);
---given:light-dark(#111426,#eef0ff);
---user:light-dark(#2443d6,#8fa2ff);
---bad:light-dark(#d62839,#ff6b78);
---badbg:light-dark(#ffe1e4,#4a1a24);
---key:light-dark(#f0f2fb,#1d2240);
+--bg:light-dark(#ffffff,#05060c);
+--band:light-dark(#2443d6,#10173f);
+--onband:light-dark(#ffffff,#c8cde6);
+--ink:light-dark(#111426,#d9dcec);
+--soft:light-dark(#5b6078,#8d93b0);
+--line:light-dark(#c9cde0,#262b45);
+--thick:light-dark(#111426,#6b7398);
+--cell:light-dark(#ffffff,#0c0f1d);
+--hl:light-dark(#e8ecff,#1a2150);
+--same:light-dark(#c3cdff,#283574);
+--sel:light-dark(#ffd23f,#d9a520);
+--given:light-dark(#111426,#d9dcec);
+--user:light-dark(#2443d6,#8fa6ff);
+--bad:light-dark(#d62839,#ff7a86);
+--badbg:light-dark(#ffe1e4,#3a121b);
+--key:light-dark(#f0f2fb,#12162b);
+--accent:light-dark(#ffd23f,#d9a520);
+--pri:light-dark(#2443d6,#3550d8);
+--shadow:light-dark(rgba(17,20,38,.18),rgba(0,0,0,.6));
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
 padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--band);color:#fff;padding:14px 16px 64px;padding-top:max(14px,env(safe-area-inset-top))}
+header{background:var(--band);color:var(--onband);padding:14px 16px 64px;padding-top:max(14px,env(safe-area-inset-top))}
 .top{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font:800 34px/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.5px}
-.newbtn{background:#ffd23f;color:#111426;border:0;border-radius:12px;font:700 15px Archivo,sans-serif;padding:0 16px;height:44px;cursor:pointer}
+.acts{display:flex;gap:8px;align-items:center}
+.theme{width:44px;height:44px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--onband) 35%,transparent);background:transparent;color:var(--onband);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.theme svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.newbtn{background:var(--accent);color:#111426;border:0;border-radius:12px;font:700 15px Archivo,sans-serif;padding:0 16px;height:44px;cursor:pointer}
 .levels{max-width:520px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.levels button{height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
-.levels button[aria-pressed=true]{background:#fff;color:#2443d6;border-color:#fff}
+.levels button{height:40px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--onband) 35%,transparent);background:transparent;color:var(--onband);font:600 14px Inter,sans-serif;cursor:pointer}
+.levels button[aria-pressed=true]{background:var(--onband);color:var(--band);border-color:var(--onband)}
 main{max-width:520px;margin:-50px auto 0;padding:0 12px 24px}
-.stats{display:flex;justify-content:space-between;font-size:14px;color:#fff;margin:0 4px 8px;font-weight:500}
+.stats{display:flex;justify-content:space-between;font-size:14px;color:var(--onband);margin:0 4px 8px;font-weight:500}
 .stats b{font-family:Archivo,sans-serif;font-weight:700}
-.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--thick);border:2.5px solid var(--thick);border-radius:10px;overflow:hidden;gap:1px;box-shadow:0 10px 30px rgba(17,20,38,.18);user-select:none}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--thick);border:2.5px solid var(--thick);border-radius:10px;overflow:hidden;gap:1px;box-shadow:0 10px 30px var(--shadow);user-select:none}
 .c{background:var(--cell);display:flex;align-items:center;justify-content:center;font:700 clamp(20px,6.4vw,30px)/1 Archivo,sans-serif;color:var(--user);cursor:pointer;position:relative;border:0;padding:0}
 .c.g{color:var(--given)}
 .c{box-shadow:inset calc(-1*var(--r,0px)) calc(-1*var(--b,0px)) 0 0 var(--thick)}
@@ -82,7 +90,7 @@ dialog h2{font:800 32px/1.05 Archivo,sans-serif;margin:0 0 8px}
 dialog p{margin:0 0 18px;color:var(--soft)}
 dialog .row{display:flex;gap:8px}
 dialog button{flex:1;height:48px;border-radius:12px;border:0;font:700 15px Archivo,sans-serif;cursor:pointer;background:var(--key);color:var(--ink)}
-dialog button.pri{background:#2443d6;color:#fff}
+dialog button.pri{background:var(--pri);color:#fff}
 .busy{opacity:.4;pointer-events:none;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.c.win{animation:none}}
 @media(min-width:560px){.pad button{height:64px}}
@@ -92,7 +100,10 @@ dialog button.pri{background:#2443d6;color:#fff}
 <header>
   <div class="top">
     <h1>Sudoku</h1>
-    <button class="newbtn" id="newBtn">Nuevo juego</button>
+    <div class="acts">
+      <button class="theme" id="themeBtn"></button>
+      <button class="newbtn" id="newBtn">Nuevo juego</button>
+    </div>
   </div>
   <div class="levels" id="levels" role="group" aria-label="Nivel">
     <button data-l="0">Fácil</button><button data-l="1">Medio</button><button data-l="2">Difícil</button><button data-l="3">Experto</button>
@@ -314,6 +325,29 @@ document.addEventListener('keydown',e=>{
   const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];
   if(mv){e.preventDefault();if(sel<0)sel=0;else{const n=sel+mv;if(n>=0&&n<81&&!(Math.abs(mv)===1&&ROW(n)!==ROW(sel)))sel=n}render()}
 });
+
+/* ---------- tema ---------- */
+const THEMES=[
+  ['auto','Tema: automático','<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>'],
+  ['light','Tema: claro','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+  ['dark','Tema: oscuro','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>']];
+const themeMeta=document.querySelector('meta[name=theme-color]');
+function applyTheme(t){
+  const root=document.documentElement;
+  if(t==='auto')delete root.dataset.theme;else root.dataset.theme=t;
+  const [,label,icon]=THEMES.find(x=>x[0]===t);
+  const b=$('themeBtn');b.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg>';b.setAttribute('aria-label',label);b.title=label;
+  themeMeta.content=getComputedStyle(document.querySelector('header')).backgroundColor;
+}
+let theme='auto';try{theme=localStorage.getItem('hucal-sudoku-theme')||'auto'}catch(e){}
+if(!THEMES.some(x=>x[0]===theme))theme='auto';
+applyTheme(theme);
+$('themeBtn').onclick=()=>{
+  theme=THEMES[(THEMES.findIndex(x=>x[0]===theme)+1)%THEMES.length][0];
+  try{localStorage.setItem('hucal-sudoku-theme',theme)}catch(e){}
+  applyTheme(theme);
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(theme==='auto')applyTheme('auto')});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const saved=load();
