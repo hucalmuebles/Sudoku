@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Última calle</title>
+<meta name="claude:search" content="Juego de disparos 3D en primera persona contra zombis, en una ciudad nocturna abandonada. Se sobrevive a oleadas en ocho misiones con clima y luz distintos o en modo supervivencia, y se compran y mejoran armas en la armería. Aspecto realista y oscuro. Parecido a un zombie survival, FPS o shooter. Se juega con teclado y mouse o con controles táctiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Saira:wght@500;600&family=Saira+Condensed:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hurt" style="position:fixed;pointer-events:none"></div>
+<div id="hud">
+  <div id="scope" hidden></div>
+  <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hm"></div><div id="dir"></div>
+  <div class="tl"><b id="wave"></b><span id="left"></span><span id="cash"></span></div>
+  <canvas id="radar" width="240" height="240"></canvas><div id="feed"></div>
+  <div id="boss" hidden>El Carnicero<div class="bar"><i id="bossb"></i></div></div>
+  <div id="note"><div id="noteT"></div><div id="noteS"></div></div>
+  <div id="tip" hidden>Sin munición: cambia de arma</div>
+  <div class="bl"><div id="hp"><span id="hpn">100</span></div><div class="bar"><i id="hpb"></i></div><div class="bar"><i id="arb"></i></div><div class="kit">Granadas <span id="nadeN"></span> &nbsp; Botiquines <span id="medN"></span></div></div>
+  <div class="br"><div id="wname"></div><span id="ammo"></span> <span id="res"></span></div>
+  <div id="joy"><div id="knob"></div></div>
+  <div class="tb">
+    <button id="bFire" aria-label="Disparar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+    <button id="bAds" aria-label="Apuntar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+    <button id="bRel" aria-label="Recargar"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M18 2v5h-5"/></svg></button>
+    <button id="bSwap" aria-label="Cambiar arma"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>
+    <button id="bMelee" aria-label="Golpear"><svg viewBox="0 0 24 24"><path d="M4 20l4-4M7 13l4 4M9 15L20 4v5l-8 8"/></svg></button>
+    <button id="bNade" aria-label="Granada"><svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="M9 7V4h5v3M14 4l5 3v4"/></svg></button>
+    <button id="bMed" aria-label="Botiquín"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg></button>
+    <button id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>
+<section class="scr" id="menu" hidden>
+  <h1>Última<br>calle</h1>
+  <p>Ocho noches, una avenida y cada vez menos balas.</p>
+  <div class="acts"><button class="main" id="play">Empezar</button><div><button id="endless">Supervivencia</button><button id="armory">Armería</button></div></div>
+  <div id="lv"></div>
+  <button id="reset" hidden>Borrar partida</button>
+</section>
+<section class="scr" id="pause" hidden><div class="box">
+  <h2>Pausa</h2>
+  <button class="main" id="resume">Seguir</button>
+  <label for="sens">Sensibilidad <input id="sens" type="range" min=".3" max="2.5" step=".1"></label>
+  <label for="vol">Volumen <input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <label for="qual">Gráficos <select id="qual"><option value="auto">Automático</option><option value="high">Alto</option><option value="low">Rendimiento</option></select></label>
+  <label for="autof">Disparo automático <input id="autof" type="checkbox"></label>
+  <div class="keys"><b>WASD</b><span>Moverse</span><b>Shift</b><span>Correr</span><b>Mouse</b><span>Clic dispara, derecho apunta</span><b>R</b><span>Recargar</span><b>1 a 6, Q</b><span>Cambiar arma</span><b>V</b><span>Golpear</span><b>G</b><span>Granada</span><b>H</b><span>Botiquín</span><b>F</b><span>Linterna</span><b>Espacio</b><span>Saltar</span></div>
+  <button id="quit">Salir al inicio</button>
+</div></section>
+<section class="scr" id="dead" hidden><div class="box"><h2>Te alcanzaron</h2><p id="deadS"></p><button class="main" id="retry">Volver a intentar</button><button id="deadShop">Ir a la armería</button><button id="deadMenu">Salir al inicio</button></div></section>
+<section class="scr" id="shop" hidden><div>
+  <div class="top"><div><h2 id="shopT">Armería</h2><p id="shopS"></p></div><div id="shopC"></div></div>
+  <div id="gear"></div><div id="guns"></div>
+  <button class="main" id="goNext"></button>
+</div></section>
+<div id="load"><h1>Última calle</h1><div><i id="loadB"></i></div><p id="loadT">Cargando</p></div>
+<script src="js/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/zombies.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
